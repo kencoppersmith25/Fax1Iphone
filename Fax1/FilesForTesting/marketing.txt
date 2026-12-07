@@ -1,0 +1,29 @@
+Here is a simple step-by-step guide on how to find and contact combined Apple & Google ASO specialists on Fiverr:
+Step 1: Search on Fiverr
+1.
+Go to Fiverr.com (or open the Fiverr app on your phone).
+2.
+In the search box, type: ASO Apple and Google Play or App Store Optimization iOS Android
+Step 2: Filter for the Best Freelancers
+Use the filter buttons at the top of the search results:
+•
+Seller Details: Select Level 2 Seller or Top Rated Seller.
+•
+Rating: Select 4.8★ and above.
+•
+Look for gig titles like: "I will do ASO for your iOS and Android app" or "I will optimize your App Store and Play Store listing".
+Step 3: Send Them a Direct Message First
+Before placing an order, click "Contact Seller" on 2 or 3 of their profiles and copy-paste a message like this:
+Template to Copy & Paste:
+"Hi! I have an app called No Hands Radio live on both the Apple App Store and Google Play Store. It is a hands-free live streaming radio app with category cycling and instant station search.
+I want to increase organic downloads. Can you help me with: 1. Keyword research for both Apple App Store & Google Play Store 2. Optimized App Title, Subtitle, Short Description, & Long Description 3. Competitor keyword analysis
+Please let me know your price and estimated delivery time. Thanks!"
+Step 4: Important Tip on Safety & Access
+•
+Do NOT give them your Apple ID or Google Play login/passwords.
+•
+They do not need access to your developer accounts.
+•
+They will deliver a formatted document (PDF or Word doc) containing your new optimized titles, subtitles, keywords, and descriptions.
+•
+You (or I) simply copy and paste those text fields directly into App Store Connect and Google Play Console!

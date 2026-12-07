@@ -1,6 +1,7 @@
 {
   "images" : [
     {
+      "filename" : "fax1_1024_darkmode 2.png",
       "idiom" : "universal",
       "platform" : "ios",
       "size" : "1024x1024"
@@ -12,6 +13,7 @@
           "value" : "dark"
         }
       ],
+      "filename" : "fax1_1024_darkmode.png",
       "idiom" : "universal",
       "platform" : "ios",
       "size" : "1024x1024"
@@ -23,6 +25,7 @@
           "value" : "tinted"
         }
       ],
+      "filename" : "fax1_1024_darkmode 1.png",
       "idiom" : "universal",
       "platform" : "ios",
       "size" : "1024x1024"
