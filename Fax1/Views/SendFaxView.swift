@@ -15,7 +15,7 @@ struct AttachedFaxItem: Identifiable, Equatable {
 
 struct SendFaxView: View {
     @ObservedObject var repo = FaxRepository.shared
-    
+
     @State private var recipientFaxNumber: String = ""
     @State private var recipientName: String = ""
     @State private var attachedItems: [AttachedFaxItem] = []
@@ -43,8 +43,7 @@ struct SendFaxView: View {
     @State private var coverSubject = ""
     @State private var coverNotes = ""
     
-    @FocusState private var isRecipientFieldFocused: Bool
-    
+  
     var coverData: CoverPageData
     var onSendSuccess: (FaxHistoryItem) -> Void
     
@@ -61,6 +60,13 @@ struct SendFaxView: View {
         let total = basePages + (includeCoverPage ? 1 : 0)
         return max(1, total)
     }
+    
+    private enum SendFaxField: Hashable {
+        case recipientName
+        case phoneNumber
+    }
+
+    @FocusState private var activeFaxField: SendFaxField?
     
     private let cardBackground = Color(red: 0.06, green: 0.10, blue: 0.18)
     private let fieldBackground = Color(red: 0.18, green: 0.28, blue: 0.44)
@@ -144,7 +150,7 @@ struct SendFaxView: View {
                             )
                             .foregroundColor(.white)
                             .keyboardType(.phonePad)
-                            .focused($isRecipientFieldFocused)
+                            .focused($activeFaxField, equals: .phoneNumber)
                             .onChange(of: recipientFaxNumber) { newValue in
                                 let formatted = FaxRepository.formatUsFaxNumber(newValue)
                                 if recipientFaxNumber != formatted {
@@ -152,7 +158,7 @@ struct SendFaxView: View {
                                 }
                                 let digitCount = formatted.filter(\.isNumber).count
                                 if digitCount >= 10 {
-                                    isRecipientFieldFocused = false
+                                    activeFaxField = nil
                                     DispatchQueue.main.async {
                                         UIApplication.shared.sendAction(
                                             #selector(UIResponder.resignFirstResponder),
@@ -179,6 +185,7 @@ struct SendFaxView: View {
                                         .stroke(Color.white.opacity(0.35), lineWidth: 1)
                                 )
                                 .foregroundColor(.white)
+                                .focused($activeFaxField, equals: .recipientName)
                         }
                     }
                     .padding(14)
@@ -281,6 +288,7 @@ struct SendFaxView: View {
                         // Top Row: Camera & Photos
                         HStack(spacing: 10) {
                             Button(action: {
+                                activeFaxField = nil
                                 if UIImagePickerController.isSourceTypeAvailable(.camera) {
                                     showCameraPicker = true
                                 } else {
@@ -305,6 +313,7 @@ struct SendFaxView: View {
                             }
                             
                             Button(action: {
+                                activeFaxField = nil
                                 showPhotoPicker = true
                             }) {
                                 HStack(spacing: 6) {
@@ -328,6 +337,7 @@ struct SendFaxView: View {
                         // Bottom Row: PDF/File & OCR (iCloud / Files)
                         HStack(spacing: 10) {
                             Button(action: {
+                                activeFaxField = nil
                                 showFileImporter = true
                             }) {
                                 HStack(spacing: 6) {
@@ -348,6 +358,7 @@ struct SendFaxView: View {
                             }
 
                             Button(action: {
+                                activeFaxField = nil
                                 showOcrFileImporter = true
                             }) {
                                 HStack(spacing: 4) {
@@ -484,6 +495,14 @@ struct SendFaxView: View {
                     }
                 }
                 .padding()
+            }
+            .toolbar {
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button("Done") {
+                        activeFaxField = nil
+                    }
+                }
             }
             .onAppear {
                 repo.isLiveApiEnabled = true
