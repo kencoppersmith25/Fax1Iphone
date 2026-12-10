@@ -3,35 +3,55 @@ import SwiftUI
 struct ContentView: View {
     @State private var selectedTab: Int = 0
     @State private var coverData = CoverPageData()
-
+    
     private let backgroundBlue = Color(red: 0.04, green: 0.10, blue: 0.18)
     private let barBlue = Color(red: 0.05, green: 0.12, blue: 0.22)
-
+    
     var body: some View {
-        ZStack(alignment: .bottom) {
-            backgroundBlue
-                .ignoresSafeArea()
+            ZStack(alignment: .bottom) {
+                backgroundBlue
+                    .ignoresSafeArea()
 
-            Group {
-                switch selectedTab {
-                case 0:
+                ZStack {
                     SendFaxView(coverData: coverData, onSendSuccess: { _ in
                         selectedTab = 2
                     })
-                case 1:
-                    CoverPageEditView(coverData: $coverData)
-                case 2:
-                    FaxHistoryView()
-                default:
-                    FaxPricingView()
-                }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .padding(.bottom, 64)
+                    .opacity(selectedTab == 0 ? 1 : 0)
+                    .zIndex(selectedTab == 0 ? 1 : 0)
+                    .allowsHitTesting(selectedTab == 0)
+                    .accessibilityHidden(selectedTab != 0)
 
-            bottomTabBar
+                    CoverPageEditView(coverData: $coverData)
+                        .opacity(selectedTab == 1 ? 1 : 0)
+                        .zIndex(selectedTab == 1 ? 1 : 0)
+                        .allowsHitTesting(selectedTab == 1)
+                        .accessibilityHidden(selectedTab != 1)
+
+                    FaxHistoryView()
+                        .opacity(selectedTab == 2 ? 1 : 0)
+                        .zIndex(selectedTab == 2 ? 1 : 0)
+                        .allowsHitTesting(selectedTab == 2)
+                        .accessibilityHidden(selectedTab != 2)
+
+                    FaxPricingView()
+                        .opacity(selectedTab != 0 && selectedTab != 1 && selectedTab != 2 ? 1 : 0)
+                        .zIndex(selectedTab != 0 && selectedTab != 1 && selectedTab != 2 ? 1 : 0)
+                        .allowsHitTesting(selectedTab != 0 && selectedTab != 1 && selectedTab != 2)
+                        .accessibilityHidden(selectedTab == 0 || selectedTab == 1 || selectedTab == 2)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .padding(.bottom, 64)
+
+                bottomTabBar
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .navigateToBuyCredits)) { _ in
+                selectedTab = 3
+            }
+            .onReceive(NotificationCenter.default.publisher(for: .returnToSendFax)) { _ in
+                selectedTab = 0
+            }
         }
-    }
+    
 
     private var bottomTabBar: some View {
         HStack(spacing: 0) {
@@ -75,3 +95,4 @@ struct ContentView: View {
         .buttonStyle(.plain)
     }
 }
+

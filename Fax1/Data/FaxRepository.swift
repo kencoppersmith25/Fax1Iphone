@@ -5,12 +5,12 @@ import Combine
 import Vision
 
 class FaxRepository: ObservableObject {
- 
+    
     // Inside FaxRepository properties:
     private var activeFaxTask: URLSessionDataTask?
     private var activeFaxWorkItem: DispatchWorkItem?
     private var activeFaxGeneration: UUID?
-
+    
     func cancelActiveFaxSend() {
         activeFaxGeneration = nil
         activeFaxWorkItem?.cancel()
@@ -20,33 +20,33 @@ class FaxRepository: ObservableObject {
     }
     
     static let shared = FaxRepository()
-
+    
     private let userDefaults = UserDefaults.standard
     private let keyHistory = "fax_history_json"
     private let keyCredits = "fax_credits"
     private let keySenderName = "sender_name"
     private let keySenderPhone = "sender_phone"
-  
+    
     static let telnyxApiKey = Secret.telnyxApiKey
     static let telnyxConnectionId = "3100266062692746457"
     static let defaultStartingCredits = 1
-
+    
     @Published var historyList: [FaxHistoryItem] = []
     @Published var availableCredits: Int = 1
     @Published var isLiveApiEnabled: Bool = true
-
+    
     let pricingPlans = [
         FaxCreditPlan(name: "1-Page Pass", price: "$0.49", pageCredits: 1, description: "Send 1 page ($0.49/page, no subscription)"),
         FaxCreditPlan(name: "5-Page Pack", price: "$1.99", pageCredits: 5, description: "Send up to 5 pages ($0.40/page)"),
         FaxCreditPlan(name: "25-Page Value Pack", price: "$7.99", pageCredits: 25, description: "Best Value! Just $0.32/page. Credits never expire.", isPopular: true),
         FaxCreditPlan(name: "200-Page Business Pack", price: "$49.99", pageCredits: 200, description: "Great Bulk Savings! ($0.25/page)")
     ]
-
+    
     init() {
         loadHistory()
         loadCredits()
     }
-
+    
     func loadHistory() {
         if let data = userDefaults.data(forKey: keyHistory),
            let decoded = try? JSONDecoder().decode([FaxHistoryItem].self, from: data) {
@@ -55,7 +55,7 @@ class FaxRepository: ObservableObject {
             self.historyList = []
         }
     }
-
+    
     func addHistoryItem(_ item: FaxHistoryItem) {
         var current = historyList
         current.insert(item, at: 0)
@@ -64,12 +64,12 @@ class FaxRepository: ObservableObject {
             userDefaults.set(data, forKey: keyHistory)
         }
     }
-
+    
     func clearFaxHistory() {
         userDefaults.removeObject(forKey: keyHistory)
         historyList = []
     }
-
+    
     func seedDemoFaxHistory() {
         clearFaxHistory()
         let now = Int64(Date().timeIntervalSince1970 * 1000)
@@ -102,7 +102,7 @@ class FaxRepository: ObservableObject {
         addHistoryItem(item1)
         addHistoryItem(item2)
     }
-
+    
     func loadCredits() {
         if userDefaults.object(forKey: keyCredits) == nil {
             availableCredits = FaxRepository.defaultStartingCredits
@@ -111,15 +111,19 @@ class FaxRepository: ObservableObject {
             availableCredits = userDefaults.integer(forKey: keyCredits)
         }
     }
-
+    
     func addCredits(_ count: Int) {
+        let before = availableCredits
         availableCredits += count
         userDefaults.set(availableCredits, forKey: keyCredits)
+        print("💳 [Credits] +\(count) (was \(before) -> now \(availableCredits))")
     }
-
+    
     func consumeCredits(_ count: Int = 1) {
+        let before = availableCredits
         availableCredits = max(0, availableCredits - count)
         userDefaults.set(availableCredits, forKey: keyCredits)
+        print("💳 [Credits] -\(count) (was \(before) -> now \(availableCredits))")
     }
 
     func resetCreditsToZero() {
